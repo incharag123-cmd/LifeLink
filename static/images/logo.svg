@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="LifeLink Logo">
+  <defs>
+    <linearGradient id="dropGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <path d="M32 10C32 10 16 27.2 16 38.5C16 47.6 23.2 54 32 54C40.8 54 48 47.6 48 38.5C48 27.2 32 10 32 10Z" fill="url(#dropGrad)"/>
+  <path d="M22 39H27.5L30 33L33.5 44L36.5 36.5L38.5 39H42" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

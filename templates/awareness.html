@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Blood Donation Awareness &amp; Compatibility – LifeLink{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="section-kicker">Blood Donation Awareness</span>
+    <h1>Compatibility, Eligibility &amp; Donor Education</h1>
+    <p>Learn how blood types match during emergencies, check donation eligibility criteria, and separate common myths from medical facts.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card">
+      <div class="card-header-row">
+        <div>
+          <h2>Interactive Blood Compatibility Explorer</h2>
+          <p class="muted-text">Select a blood group to see who they can donate red blood cells to and who they can safely receive from.</p>
+        </div>
+      </div>
+
+      <div class="blood-selector-bar" id="compatSelectorBar">
+        <button type="button" class="blood-select-btn active" data-group="O-">O-</button>
+        <button type="button" class="blood-select-btn" data-group="O+">O+</button>
+        <button type="button" class="blood-select-btn" data-group="A-">A-</button>
+        <button type="button" class="blood-select-btn" data-group="A+">A+</button>
+        <button type="button" class="blood-select-btn" data-group="B-">B-</button>
+        <button type="button" class="blood-select-btn" data-group="B+">B+</button>
+        <button type="button" class="blood-select-btn" data-group="AB-">AB-</button>
+        <button type="button" class="blood-select-btn" data-group="AB+">AB+</button>
+      </div>
+
+      <div id="compatResultPanel" class="compat-panel"></div>
+    </div>
+
+    <div class="two-col-equal" style="margin-top: 2rem;">
+      <div class="card">
+        <h3>Donor Eligibility Checklist</h3>
+        <ul class="check-list">
+          <li><strong>Age:</strong> 18 to 65 years old.</li>
+          <li><strong>Body Weight:</strong> At least 50 kg (110 lbs).</li>
+          <li><strong>Hemoglobin:</strong> Healthy iron levels (typically &ge; 12.5 g/dL).</li>
+          <li><strong>Donation Interval:</strong> Wait at least 56 days (8 weeks) between whole blood donations.</li>
+          <li><strong>General Health:</strong> Free from fever, cold, or active infections on donation day.</li>
+          <li><strong>Preparation:</strong> Hydrate well and eat a balanced, low-fat meal 2–3 hours before donating.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Myths vs. Medical Facts</h3>
+        <div class="myth-list">
+          <div class="myth-item">
+            <strong>Myth: "Donating blood weakens the immune system."</strong>
+            <p>Fact: Your body replaces plasma volume within 24–48 hours and regenerates red blood cells within a few weeks without harming immunity.</p>
+          </div>
+          <div class="myth-item">
+            <strong>Myth: "I can catch an infection while donating blood."</strong>
+            <p>Fact: Accredited blood banks use a brand-new, sterile, single-use needle for every donor and safely dispose of it immediately.</p>
+          </div>
+          <div class="myth-item">
+            <strong>Myth: "One donation isn't enough to matter."</strong>
+            <p>Fact: A single whole-blood donation can be separated into red cells, plasma, and platelets—potentially saving up to three lives.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/awareness.js') }}"></script>
+{% endblock %}

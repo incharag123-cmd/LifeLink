@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}LifeLink – Community Blood Donor Registry &amp; Emergency Request System{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <span class="pill-badge">24/7 Community Blood Response Network</span>
+      <h1>Every Drop Connects a Life in Critical Need.</h1>
+      <p class="hero-subtitle">
+        LifeLink unites local volunteer blood donors, hospitals, and families on one trusted platform—combining instant compatibility search, privacy-first donor consent, and automated internet &amp; SMS fallback emergency alerts.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('pages.find_donors') }}" class="btn btn-primary btn-lg">
+          Find Blood Donors
+        </a>
+        <a href="{{ url_for('pages.emergency') }}" class="btn btn-danger-outline btn-lg">
+          Emergency Blood Request
+        </a>
+        <a href="{{ url_for('pages.register') }}" class="btn btn-ghost btn-lg">
+          Register as Donor
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-card-header">
+        <h3>Live Registry Snapshot</h3>
+        <span class="live-dot">Live SQLite Data</span>
+      </div>
+      <div class="stats-mini-grid">
+        <div class="stat-tile">
+          <span class="stat-value" id="statTotalDonors">—</span>
+          <span class="stat-label">Registered Donors</span>
+        </div>
+        <div class="stat-tile stat-tile-accent">
+          <span class="stat-value" id="statAvailableDonors">—</span>
+          <span class="stat-label">Available Now</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-value" id="statActiveRequests">—</span>
+          <span class="stat-label">Active Emergencies</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-value" id="statAlertsDelivered">—</span>
+          <span class="stat-label">Alerts Delivered</span>
+        </div>
+      </div>
+      <div class="hero-card-footer">
+        <span id="statFulfilledSummary">Loading fulfillment history...</span>
+        <a href="{{ url_for('pages.track') }}">Track a Request &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Donor Availability by Blood Group</span>
+        <h2>Community Blood Supply Overview</h2>
+      </div>
+      <a href="{{ url_for('pages.find_donors') }}" class="btn btn-secondary btn-sm">Search All Groups</a>
+    </div>
+    <div class="blood-grid" id="bloodGroupGrid">
+      <!-- Populated dynamically by home.js -->
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-card">
+        <span class="section-kicker">About LifeLink</span>
+        <h2>Built for Speed, Privacy, and Reliability</h2>
+        <p>
+          During trauma, surgery, or maternity emergencies, locating compatible blood donors quickly saves lives. LifeLink maintains a verified community registry with real-time availability status so hospitals and families never waste precious minutes calling unavailable contacts.
+        </p>
+        <p>
+          Unlike public spreadsheets, LifeLink protects donor privacy: personal phone numbers and exact home locations are never exposed publicly, while our automated call &amp; SMS system notifies eligible consenting donors without leaking private data.
+        </p>
+        <div class="about-highlights">
+          <div class="highlight-item">
+            <strong>1. Consent-First &amp; Location Privacy</strong>
+            <span>Exact home coordinates and phone numbers stay hidden; only approximate distance &amp; area zones are shown.</span>
+          </div>
+          <div class="highlight-item">
+            <strong>2. Automated Voice Calls + SMS Fallback</strong>
+            <span>Places automated IVR calls with keypad options and falls back to SMS via provider status callbacks.</span>
+          </div>
+          <div class="highlight-item">
+            <strong>3. GPS Proximity &amp; Blood Compatibility</strong>
+            <span>Haversine distance search within 5–50 km combined with ABO/Rh medical compatibility matching.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="recent-requests-card">
+        <div class="card-header-row">
+          <div>
+            <span class="section-kicker">Emergency Feed</span>
+            <h3>Recent Blood Requests</h3>
+          </div>
+          <a href="{{ url_for('pages.emergency') }}" class="btn btn-primary btn-sm">+ New Request</a>
+        </div>
+        <div id="recentRequestsList" class="request-feed">
+          <p class="muted-text">Loading recent emergency requests...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-light">
+  <div class="container cta-banner">
+    <div>
+      <h2>Ready to Make a Difference in Your Community?</h2>
+      <p>Register in under two minutes, choose how you want to be contacted, and update your availability anytime.</p>
+    </div>
+    <div class="cta-banner-actions">
+      <a href="{{ url_for('pages.register') }}" class="btn btn-primary btn-lg">Register as a Donor</a>
+      <a href="{{ url_for('pages.awareness') }}" class="btn btn-secondary btn-lg">Donation Eligibility Guide</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

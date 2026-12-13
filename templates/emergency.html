@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Emergency Blood Request – LifeLink{% endblock %}
+
+{% block content %}
+<section class="page-banner page-banner-urgent">
+  <div class="container">
+    <span class="pill-badge badge-white">Automated Voice Call &amp; SMS Dispatch</span>
+    <h1>Emergency Blood Request</h1>
+    <p>Submit patient and hospital details to automatically locate eligible nearby donors, initiate emergency voice calls with keypad options, and trigger SMS fallback if calls fail.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container two-col-layout">
+    <div class="card form-card">
+      <h2>Patient &amp; Hospital Details</h2>
+      <p class="muted-text">Submitting immediately initiates automated calls &amp; alerts to consenting compatible donors.</p>
+
+      <form id="emergencyRequestForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="reqPatientName">Patient Name *</label>
+            <input type="text" id="reqPatientName" name="patient_name" placeholder="e.g. Ananya Rao" required>
+            <span class="field-error" data-error-for="patient_name"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqBloodGroup">Required Blood Group *</label>
+            <select id="reqBloodGroup" name="required_blood_group" required>
+              <option value="">Select Required Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+            <span class="field-error" data-error-for="required_blood_group"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqUnits">Required Blood Units (1–20) *</label>
+            <input type="number" id="reqUnits" name="units_required" min="1" max="20" value="2" required>
+            <span class="field-error" data-error-for="units_required"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqUrgency">Emergency Priority *</label>
+            <select id="reqUrgency" name="urgency_level" required>
+              <option value="Critical">Critical (Immediate)</option>
+              <option value="High">High (Within Hours)</option>
+              <option value="Moderate">Moderate (Scheduled Surgery)</option>
+            </select>
+            <span class="field-error" data-error-for="urgency_level"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqHospital">Hospital Name *</label>
+            <input type="text" id="reqHospital" name="hospital_name" placeholder="e.g. Manipal Hospital" required>
+            <span class="field-error" data-error-for="hospital_name"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqContact">Hospital / Attendant Contact Number *</label>
+            <input type="tel" id="reqContact" name="contact_number" placeholder="e.g. +919876543210" required>
+            <span class="field-error" data-error-for="contact_number"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqCity">City *</label>
+            <input type="text" id="reqCity" name="city" placeholder="e.g. Bengaluru" required>
+            <span class="field-error" data-error-for="city"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="reqLocation">Hospital Location / Ward Address *</label>
+            <input type="text" id="reqLocation" name="location" placeholder="e.g. Old Airport Road, ICU Block 2" required>
+            <span class="field-error" data-error-for="location"></span>
+          </div>
+        </div>
+
+        <div class="gps-box" style="margin-top:1rem;">
+          <div class="card-header-row" style="margin-bottom:0.4rem;">
+            <div>
+              <strong>Hospital GPS Coordinates (Optional — Prioritizes Nearest Donors)</strong>
+            </div>
+            <button type="button" id="detectReqGpsBtn" class="btn btn-secondary btn-sm">Use Current GPS</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="reqLatitude">Hospital Latitude</label>
+              <input type="text" id="reqLatitude" placeholder="e.g. 12.9592">
+            </div>
+            <div class="form-group">
+              <label for="reqLongitude">Hospital Longitude</label>
+              <input type="text" id="reqLongitude" placeholder="e.g. 77.6480">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label for="reqDescription">Emergency Notes (Optional)</label>
+          <textarea id="reqDescription" name="description" rows="3" placeholder="Ward/bed number, blood bank counter details, or doctor notes..."></textarea>
+          <span class="field-error" data-error-for="description"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg" id="emergencySubmitBtn">
+            Submit Emergency Request &amp; Initiate Donor Calls
+          </button>
+        </div>
+      </form>
+
+      <div id="emergencyResultBox" class="hidden" style="margin-top: 1.5rem;"></div>
+    </div>
+
+    <aside class="info-sidebar">
+      <div class="card">
+        <h3>Automated Call &amp; SMS Workflow</h3>
+        <ol class="step-list">
+          <li>
+            <strong>Donor Matching</strong>
+            <span>Matches <em>Available</em> donors with compatible blood types, sorted by closest GPS distance.</span>
+          </li>
+          <li>
+            <strong>Consent &amp; Anti-Spam Check</strong>
+            <span>Contacts only donors who granted notification consent and skips duplicate/recent calls.</span>
+          </li>
+          <li>
+            <strong>Automated Voice Call (Exotel / Twilio)</strong>
+            <span>Plays the recorded emergency request and collects keypad input (1: Available, 2: Unavailable, 3: Donated Recently).</span>
+          </li>
+          <li>
+            <strong>Callback-Driven SMS Fallback</strong>
+            <span>If the telephony provider reports <code>failed</code>, <code>busy</code>, <code>no-answer</code>, or <code>unreachable</code>, triggers an automatic SMS alert.</span>
+          </li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emergency.js') }}"></script>
+{% endblock %}

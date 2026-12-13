@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="section-kicker">Operations &amp; Telephony Audit Console</span>
+    <h1>LifeLink Admin Dashboard</h1>
+    <p>Monitor registered donors by blood group, oversee active emergency requests, and track automated voice calls, keypad responses, and SMS fallback delivery.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- LOGIN CARD -->
+    <div id="adminLoginCard" class="card login-card">
+      <h2>Administrator Sign In</h2>
+      <p class="muted-text">Sign in with your administrator credentials configured in <code>.env</code>.</p>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminUsername">Username</label>
+          <input type="text" id="adminUsername" placeholder="admin" required>
+        </div>
+        <div class="form-group" style="margin-top: 0.75rem;">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Dashboard</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- AUTHENTICATED DASHBOARD -->
+    <div id="adminDashboardArea" class="hidden">
+      <div class="admin-topbar">
+        <div>
+          <span class="muted-text">Signed in as</span>
+          <strong id="adminUserLabel">admin</strong>
+          <span class="code-tag" style="margin-left:0.5rem;">Telephony: <span id="admProviderLabel">sandbox</span></span>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" id="refreshAdminBtn" class="btn btn-secondary btn-sm">Refresh Data</button>
+          <button type="button" id="adminLogoutBtn" class="btn btn-danger-outline btn-sm">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- KPI METRICS -->
+      <div class="stats-mini-grid admin-metrics" style="margin-bottom: 1.25rem;">
+        <div class="stat-tile">
+          <span class="stat-value" id="admStatDonors">0</span>
+          <span class="stat-label">Total Registered Donors</span>
+        </div>
+        <div class="stat-tile stat-tile-accent">
+          <span class="stat-value" id="admStatActiveRequests">0</span>
+          <span class="stat-label">Active Emergency Requests</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-value" id="admStatSuccessfulCalls">0</span>
+          <span class="stat-label">Successful Calls</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-value" id="admStatSmsCount">0</span>
+          <span class="stat-label">SMS Notifications</span>
+        </div>
+      </div>
+
+      <!-- BLOOD GROUP COUNTS + DONOR RESPONSES -->
+      <div class="two-col-equal" style="margin-bottom: 1.5rem;">
+        <div class="card">
+          <h3 style="margin-top:0;">Blood Group-Wise Donor Count</h3>
+          <div id="admBloodCountsGrid" class="adm-blood-grid"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Donor Call &amp; Alert Responses</h3>
+          <div class="stats-mini-grid" style="margin-top:0.75rem;">
+            <div class="stat-tile stat-tile-accent">
+              <span class="stat-value" id="admRespAccepted">0</span>
+              <span class="stat-label">Accepted (Key 1)</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="admRespUnavailable">0</span>
+              <span class="stat-label">Unavailable (Key 2)</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="admRespDonated">0</span>
+              <span class="stat-label">Recently Donated (Key 3)</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="admRespPending">0</span>
+              <span class="stat-label">Pending Response</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="admDonorsTab">Registered Donors</button>
+        <button type="button" class="tab-btn" data-tab="admRequestsTab">Emergency Requests</button>
+        <button type="button" class="tab-btn" data-tab="admCallsTab">Voice Calls &amp; Responses</button>
+        <button type="button" class="tab-btn" data-tab="admNotificationsTab">SMS &amp; Audit Logs</button>
+      </div>
+
+      <!-- ADMIN TAB 1: DONORS -->
+      <div id="admDonorsTab" class="tab-panel active card">
+        <div class="admin-filter-row">
+          <input type="text" id="admDonorSearch" placeholder="Search name, city, area, ID, phone...">
+          <select id="admDonorBlood">
+            <option value="">All Blood Groups</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+          <select id="admDonorAvail">
+            <option value="">All Statuses</option>
+            <option value="Available">Available</option>
+            <option value="Temporarily Unavailable">Temporarily Unavailable</option>
+            <option value="Recently Donated">Recently Donated</option>
+          </select>
+          <button type="button" id="admFilterDonorsBtn" class="btn btn-primary btn-sm">Filter</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Donor</th>
+                <th>Group</th>
+                <th>City / Area / GPS</th>
+                <th>Contact</th>
+                <th>Consent</th>
+                <th>Availability</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admDonorsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 2: REQUESTS -->
+      <div id="admRequestsTab" class="tab-panel card">
+        <div class="admin-filter-row">
+          <select id="admReqStatusFilter">
+            <option value="">All Request Statuses</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Fulfilled">Fulfilled</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button type="button" id="admFilterReqsBtn" class="btn btn-primary btn-sm">Filter</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Patient &amp; Hospital</th>
+                <th>Group</th>
+                <th>Units</th>
+                <th>Priority</th>
+                <th>Alerts</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admRequestsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 3: VOICE CALLS & KEYPAD RESPONSES -->
+      <div id="admCallsTab" class="tab-panel card">
+        <h3>Automated Voice Calls &amp; Provider Callback Monitor</h3>
+        <p class="muted-text">Tracks outbound calls, keypad DTMF choices (1/2/3), and callback-triggered SMS fallbacks. In sandbox mode, you can simulate provider callbacks below to test call failure &rarr; SMS fallback or keypad responses.</p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Request</th>
+                <th>Donor</th>
+                <th>Provider / CallSid</th>
+                <th>Call Status</th>
+                <th>Donor Response</th>
+                <th>SMS Fallback</th>
+                <th>Callback Test Controls</th>
+              </tr>
+            </thead>
+            <tbody id="admCallsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 4: SMS & AUDIT LOGS -->
+      <div id="admNotificationsTab" class="tab-panel">
+        <div class="card">
+          <h3>SMS Notifications &amp; Delivery Status</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Request</th>
+                  <th>Donor</th>
+                  <th>Mobile</th>
+                  <th>Provider</th>
+                  <th>Delivery Status / SID</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="admSmsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+          <h3>Full Notification Audit Log</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Request</th>
+                  <th>Donor</th>
+                  <th>Match / Dist</th>
+                  <th>Consent</th>
+                  <th>Primary Channel</th>
+                  <th>SMS Fallback</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="admLogsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

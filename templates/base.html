@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LifeLink – Community Blood Donor Registry &amp; Emergency Request System{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="{{ url_for('pages.home') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="LifeLink Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-name">LifeLink</span>
+          <span class="brand-tagline">Community Blood Registry</span>
+        </div>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="{{ url_for('pages.home') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('pages.find_donors') }}" class="nav-link {% if active_page == 'find_donors' %}active{% endif %}">Find Donors</a>
+        <a href="{{ url_for('pages.register') }}" class="nav-link {% if active_page == 'register' %}active{% endif %}">Donor Portal</a>
+        <a href="{{ url_for('pages.track') }}" class="nav-link {% if active_page == 'track' %}active{% endif %}">Track Request</a>
+        <a href="{{ url_for('pages.awareness') }}" class="nav-link {% if active_page == 'awareness' %}active{% endif %}">Awareness</a>
+        <a href="{{ url_for('pages.admin') }}" class="nav-link {% if active_page == 'admin' %}active{% endif %}">Admin</a>
+        <a href="{{ url_for('pages.emergency') }}" class="nav-cta {% if active_page == 'emergency' %}active{% endif %}">Emergency Request</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="LifeLink" width="32" height="32">
+          <strong>LifeLink</strong>
+        </div>
+        <p class="footer-desc">
+          Community Blood Donor Registry and Emergency Request System. Connecting verified, consenting donors with patients in critical need.
+        </p>
+      </div>
+      <div>
+        <h4>Quick Actions</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('pages.find_donors') }}">Find Blood Donors</a></li>
+          <li><a href="{{ url_for('pages.emergency') }}">Submit Emergency Request</a></li>
+          <li><a href="{{ url_for('pages.register') }}">Register / Manage Availability</a></li>
+          <li><a href="{{ url_for('pages.track') }}">Track Request Status</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Safety &amp; Privacy</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('pages.awareness') }}">Donation Eligibility &amp; Compatibility</a></li>
+          <li><span>Consent-protected donor contact details</span></li>
+          <li><span>Automated Internet + SMS fallback alerting</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>&copy; 2026 LifeLink Community Blood Network. For medical emergencies, always coordinate with your hospital blood bank.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

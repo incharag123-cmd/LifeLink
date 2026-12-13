@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Track Emergency Request – LifeLink{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="section-kicker">Emergency Request Tracking</span>
+    <h1>Track Request &amp; Alert Progress</h1>
+    <p>Enter a LifeLink Request Code (for example <code>LLR-2026-1001</code>) to monitor units fulfilled, donor notifications, and donor responses.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card">
+      <form id="trackForm" class="inline-form">
+        <div class="form-group" style="flex:1;">
+          <label for="trackCodeInput">Request Tracking Code</label>
+          <input type="text" id="trackCodeInput" placeholder="e.g. LLR-2026-1001" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Track Request</button>
+      </form>
+    </div>
+
+    <div id="trackResultArea" class="hidden" style="margin-top: 1.5rem;"></div>
+
+    <div class="card" style="margin-top: 2rem;">
+      <div class="card-header-row">
+        <div>
+          <h3>Recent Emergency Requests</h3>
+          <p class="muted-text">Click any request below to inspect its live status and notification breakdown.</p>
+        </div>
+      </div>
+      <div id="trackRecentTableContainer" class="table-responsive">
+        <p class="muted-text">Loading recent requests...</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+{% endblock %}

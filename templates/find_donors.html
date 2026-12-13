@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Location-Based Donor Finder – LifeLink{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="section-kicker">GPS-Powered Proximity Search</span>
+    <h1>Find Nearby Blood Donors</h1>
+    <p>Search registered donors by blood group and distance (5–50 km). Donor exact home locations and personal phone numbers are strictly protected.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card filter-card">
+      <div class="gps-toolbar">
+        <div>
+          <strong>Your Search Location:</strong>
+          <span id="gpsStatusLabel" class="muted-text">Location not set — click "Use My GPS" or click anywhere on the map below.</span>
+        </div>
+        <div class="gps-toolbar-actions">
+          <button type="button" id="useMyLocationBtn" class="btn btn-primary btn-sm">Use My GPS Location</button>
+          <button type="button" id="clearGpsBtn" class="btn btn-secondary btn-sm">Clear GPS</button>
+        </div>
+      </div>
+
+      <form id="donorSearchForm" class="search-grid" style="margin-top:1rem;">
+        <div class="form-group">
+          <label for="searchBloodGroup">Blood Group</label>
+          <select id="searchBloodGroup">
+            <option value="">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="searchRadius">Distance Radius</label>
+          <select id="searchRadius">
+            <option value="10">Within 10 km</option>
+            <option value="5">Within 5 km</option>
+            <option value="25">Within 25 km</option>
+            <option value="50">Within 50 km</option>
+            <option value="">Any Distance</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="searchCity">City (Optional)</label>
+          <input type="text" id="searchCity" list="citySuggestions" placeholder="e.g. Bengaluru">
+          <datalist id="citySuggestions"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="searchAvailability">Availability</label>
+          <select id="searchAvailability">
+            <option value="Available">Available Only</option>
+            <option value="">All Statuses</option>
+            <option value="Temporarily Unavailable">Temporarily Unavailable</option>
+            <option value="Recently Donated">Recently Donated</option>
+          </select>
+        </div>
+
+        <div class="form-group checkbox-filter">
+          <label class="checkbox-row">
+            <input type="checkbox" id="includeCompatible" checked>
+            <span>Include medically compatible blood types</span>
+          </label>
+        </div>
+
+        <div class="search-actions">
+          <button type="submit" class="btn btn-primary">Search Nearby Donors</button>
+          <button type="button" id="resetSearchBtn" class="btn btn-secondary">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem; padding:0.75rem;">
+      <div id="donorMap" class="leaflet-main-map" aria-label="Interactive Nearby Donors Map"></div>
+      <div class="map-legend">
+        <span><strong style="color:var(--red-primary);">&#9679;</strong> Your Search Center &amp; Radius</span>
+        <span><strong style="color:#b91c1c;">&#9675;</strong> Approximate Donor Area Zone (Exact home location hidden)</span>
+      </div>
+    </div>
+
+    <div class="privacy-notice">
+      <span><strong>Privacy Protection Active:</strong> Exact donor coordinates and personal phone numbers are never displayed publicly. Use <a href="{{ url_for('pages.emergency') }}">Emergency Blood Request</a> to trigger automated phone calls &amp; SMS alerts to matching consenting donors.</span>
+      <span id="donorResultCount" class="result-count-pill">Loading...</span>
+    </div>
+
+    <div id="donorResultsGrid" class="donors-grid"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/find_donors.js') }}"></script>
+{% endblock %}

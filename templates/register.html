@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block title %}Donor Registration &amp; Availability Portal – LifeLink{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="section-kicker">Community Donor Portal</span>
+    <h1>Donor Registration &amp; Availability Management</h1>
+    <p>Register with your verified blood group, approximate GPS zone, and call/SMS preferences—or manage your existing donor profile.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="registerTab" role="tab" aria-selected="true">
+        New Donor Registration
+      </button>
+      <button type="button" class="tab-btn" data-tab="manageTab" role="tab" aria-selected="false">
+        Manage Availability &amp; Alerts
+      </button>
+    </div>
+
+    <!-- TAB 1: NEW DONOR REGISTRATION -->
+    <div id="registerTab" class="tab-panel active">
+      <div class="two-col-layout">
+        <div class="card form-card">
+          <h2>Register as a Blood Donor</h2>
+          <p class="muted-text">All fields marked with * are required. Donors must be aged 18–65.</p>
+
+          <form id="donorRegisterForm" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="regFullName">Full Name *</label>
+                <input type="text" id="regFullName" name="full_name" placeholder="e.g. Rohan Deshmukh" required>
+                <span class="field-error" data-error-for="full_name"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regMobile">Phone Number *</label>
+                <input type="tel" id="regMobile" name="mobile" placeholder="e.g. +919876543210" required>
+                <span class="field-error" data-error-for="mobile"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regEmail">Email Address *</label>
+                <input type="email" id="regEmail" name="email" placeholder="rohan@example.com" required>
+                <span class="field-error" data-error-for="email"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regBloodGroup">Blood Group *</label>
+                <select id="regBloodGroup" name="blood_group" required>
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+                <span class="field-error" data-error-for="blood_group"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regAge">Age (18–65) *</label>
+                <input type="number" id="regAge" name="age" min="18" max="65" placeholder="25" required>
+                <span class="field-error" data-error-for="age"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regAvailability">Availability Status *</label>
+                <select id="regAvailability" name="availability_status" required>
+                  <option value="Available">Available</option>
+                  <option value="Temporarily Unavailable">Temporarily Unavailable</option>
+                  <option value="Recently Donated">Recently Donated</option>
+                </select>
+                <span class="field-error" data-error-for="availability_status"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regCity">City *</label>
+                <input type="text" id="regCity" name="city" placeholder="e.g. Bengaluru" required>
+                <span class="field-error" data-error-for="city"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regArea">Area / Locality *</label>
+                <input type="text" id="regArea" name="area" placeholder="e.g. Indiranagar" required>
+                <span class="field-error" data-error-for="area"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regLastDonated">Last Donated Date (Optional)</label>
+                <input type="date" id="regLastDonated" name="last_donated_date">
+              </div>
+
+              <div class="form-group">
+                <label for="regWebhook">Push Webhook URL (Optional)</label>
+                <input type="url" id="regWebhook" name="webhook_url" placeholder="https://example.com/hook">
+                <span class="field-error" data-error-for="webhook_url"></span>
+              </div>
+            </div>
+
+            <!-- GPS LOCATION PICKER -->
+            <div class="gps-box">
+              <div class="card-header-row" style="margin-bottom:0.5rem;">
+                <div>
+                  <strong>GPS Location (For Nearby Emergency Matching)</strong>
+                  <p class="muted-text" style="margin:0;">Click "Detect My GPS" or click on the map to pin your area. Your exact home pin is never shared publicly.</p>
+                </div>
+                <button type="button" id="detectRegGpsBtn" class="btn btn-secondary btn-sm">Detect My GPS</button>
+              </div>
+              <div class="form-grid" style="margin-bottom:0.65rem;">
+                <div class="form-group">
+                  <label for="regLatitude">Latitude</label>
+                  <input type="text" id="regLatitude" name="latitude" placeholder="e.g. 12.9716">
+                </div>
+                <div class="form-group">
+                  <label for="regLongitude">Longitude</label>
+                  <input type="text" id="regLongitude" name="longitude" placeholder="e.g. 77.5946">
+                </div>
+              </div>
+              <span class="field-error" data-error-for="gps"></span>
+              <div id="regMap" class="leaflet-mini-map" aria-label="Donor Area Location Picker"></div>
+            </div>
+
+            <!-- ELIGIBILITY & CONSENT -->
+            <div class="consent-box">
+              <h3>Eligibility Confirmation &amp; Privacy Consent</h3>
+              <label class="checkbox-row">
+                <input type="checkbox" id="regAgeConfirm" name="age_eligibility_confirmed" required>
+                <span>
+                  <strong>Age Eligibility Confirmation *:</strong> I confirm that I am between 18 and 65 years old and meet general health guidelines for blood donation.
+                </span>
+              </label>
+              <span class="field-error" data-error-for="age_eligibility_confirmed"></span>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="regCallConsent" name="call_consent" checked>
+                <span>
+                  <strong>Emergency Voice Call Consent:</strong> Allow LifeLink's automated telephony system (Exotel/Twilio) to call me with keypad response options during a matching blood emergency.
+                </span>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="regSmsFallback" name="sms_fallback_consent" checked>
+                <span>
+                  <strong>SMS Notification &amp; Fallback Consent:</strong> Allow LifeLink to send emergency SMS alerts if a call fails, is busy, or unreachable.
+                </span>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="regLocationShareConsent" name="location_share_consent" checked>
+                <span>
+                  <strong>Approximate Location Sharing Consent:</strong> Allow authorized requesters searching nearby to see my approximate distance and general area zone on the map (exact home coordinates and phone number are never shown publicly).
+                </span>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="regInternetNotify" name="internet_notify_pref" checked>
+                <span>
+                  <strong>Portal &amp; Email Alerts:</strong> Also deliver matching alerts to my Donor Portal inbox.
+                </span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg" id="registerSubmitBtn">
+                Complete Donor Registration
+              </button>
+            </div>
+          </form>
+
+          <div id="registerSuccessBox" class="result-banner success hidden"></div>
+        </div>
+
+        <aside class="info-sidebar">
+          <div class="card">
+            <h3>How Your Privacy Is Protected</h3>
+            <ul class="check-list">
+              <li>Personal phone numbers are <strong>never</strong> shown publicly on Find Donors</li>
+              <li>Exact home GPS coordinates are obfuscated to an approximate area zone</li>
+              <li>Automated calls &amp; SMS are sent <strong>only</strong> with your explicit consent</li>
+              <li>Deduplication &amp; cooldown rules prevent repeated spam calls</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Donation Eligibility</h3>
+            <ul class="check-list">
+              <li>Age between 18 and 65 years</li>
+              <li>Minimum weight 50 kg (110 lbs)</li>
+              <li>At least 56 days since last whole blood donation</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- TAB 2: MANAGE AVAILABILITY & ALERTS -->
+    <div id="manageTab" class="tab-panel">
+      <div class="card">
+        <h2>Verify Your Donor Profile</h2>
+        <p class="muted-text">Enter your Donor ID (e.g. <code>LLD-1009</code>) or Email along with your registered Phone Number to manage availability and respond to alerts.</p>
+        <form id="donorLookupForm" class="inline-form">
+          <div class="form-group">
+            <label for="lookupIdentifier">Donor ID or Email *</label>
+            <input type="text" id="lookupIdentifier" placeholder="LLD-1009 or email@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="lookupMobile">Registered Phone Number *</label>
+            <input type="tel" id="lookupMobile" placeholder="+919876543210" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Access My Profile</button>
+        </form>
+      </div>
+
+      <div id="donorPortalArea" class="hidden" style="margin-top: 1.5rem;">
+        <div class="two-col-layout">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <span class="blood-pill" id="portalBloodBadge">O-</span>
+                <h2 id="portalDonorName" style="display:inline-block; margin-left:0.5rem;">Donor Name</h2>
+              </div>
+              <span class="code-tag" id="portalDonorCode">LLD-1009</span>
+            </div>
+
+            <form id="donorSelfUpdateForm" style="margin-top: 1rem;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="updAvailability">Availability Status</label>
+                  <select id="updAvailability">
+                    <option value="Available">Available</option>
+                    <option value="Temporarily Unavailable">Temporarily Unavailable</option>
+                    <option value="Recently Donated">Recently Donated</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="updLastDonated">Last Donated Date</label>
+                  <input type="date" id="updLastDonated">
+                </div>
+                <div class="form-group">
+                  <label for="updCity">City</label>
+                  <input type="text" id="updCity" required>
+                </div>
+                <div class="form-group">
+                  <label for="updArea">Area / Locality</label>
+                  <input type="text" id="updArea" required>
+                </div>
+                <div class="form-group">
+                  <label for="updLatitude">Latitude</label>
+                  <input type="text" id="updLatitude" placeholder="Optional">
+                </div>
+                <div class="form-group">
+                  <label for="updLongitude">Longitude</label>
+                  <input type="text" id="updLongitude" placeholder="Optional">
+                </div>
+              </div>
+
+              <div style="margin-top:0.5rem;">
+                <button type="button" id="detectUpdGpsBtn" class="btn btn-secondary btn-sm">Update with Current GPS</button>
+              </div>
+
+              <div class="consent-box">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="updCallConsent">
+                  <span>Allow automated emergency voice calls</span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="updSmsConsent">
+                  <span>Allow SMS notifications &amp; fallback alerts</span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="updLocationShareConsent">
+                  <span>Share approximate area zone with nearby requesters</span>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="updInternetPref">
+                  <span>Receive portal inbox notifications</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Save Availability &amp; Preferences</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>My Emergency Alerts &amp; Call History</h3>
+            <p class="muted-text">Portal alerts and automated voice call logs matching your blood type.</p>
+            <div id="donorAlertsInbox" class="alert-inbox-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}
